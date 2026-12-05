@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc(uid) {
+      return get(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc(request.auth.uid).data.role == 'ADMIN';
+    }
+
+    function isStudent() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc(request.auth.uid).data.role == 'STUDENT';
+    }
+
+    // Users collection: students cannot grant themselves ADMIN privileges.
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+
+      // Self-registration is strictly locked to STUDENT role.
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'STUDENT';
+
+      // Users cannot escalate their own role; only admins can manage roles.
+      allow update: if isSignedIn()
+        && (
+          (request.auth.uid == uid && request.resource.data.role == resource.data.role)
+          || isAdmin()
+        );
+
+      allow delete: if false;
+    }
+
+    // Complaints collection
+    match /complaints/{complaintId} {
+      allow read: if isStudent() || isAdmin();
+
+      allow create: if isStudent()
+        && request.resource.data.upvotedBy == []
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.status == 'PENDING'
+        && request.resource.data.upvoteCount == 0
+        && request.resource.data.escalated == false;
+
+      // Admins can update status, remarks, and escalation.
+      // Students can upvote (once) or submit feedback on their own resolved complaints.
+      allow update: if isAdmin()
+        || (
+          isStudent()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['upvoteCount', 'upvotedBy', 'updatedAt'])
+          && resource.data.status != 'RESOLVED'
+          && !(request.auth.uid in resource.data.upvotedBy)
+          && request.resource.data.upvotedBy == resource.data.upvotedBy.concat([request.auth.uid])
+          && request.resource.data.upvoteCount == resource.data.upvoteCount + 1
+        )
+        || (
+          isStudent()
+          && resource.data.studentUid == request.auth.uid
+          && resource.data.status == 'RESOLVED'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feedbackRating', 'feedbackComment', 'updatedAt'])
+          && request.resource.data.feedbackRating >= 1
+          && request.resource.data.feedbackRating <= 5
+        );
+
+      allow delete: if false;
+
+      function ownsComplaint() {
+        return isStudent() && get(/databases/$(database)/documents/complaints/$(complaintId)).data.studentUid == request.auth.uid;
+      }
+
+      // Timestamped resolution timeline subcollection
+      match /timeline/{eventId} {
+        allow read: if isAdmin() || ownsComplaint();
+        allow create: if isAdmin() || (ownsComplaint() && eventId == "initial"
+          && request.resource.data.status == "PENDING"
+          && get(/databases/$(database)/documents/complaints/$(complaintId)).data.status == "PENDING");
+        allow update, delete: if false;
+      }
+
+      // Compressed, size-limited Before/After photo evidence documents
+      match /images/{imageId} {
+        allow read: if isAdmin() || ownsComplaint();
+
+        allow create, update: if (isAdmin() || ownsComplaint())
+          && request.resource.data.base64Data is string
+          && request.resource.data.base64Data.size() <= 550000
+          && (resource == null || request.resource.data.evidenceType == resource.data.evidenceType)
+          && (
+            (request.resource.data.evidenceType == 'BEFORE'
+              && get(/databases/$(database)/documents/complaints/$(complaintId)).data.studentUid == request.auth.uid)
+            || (request.resource.data.evidenceType == 'AFTER' && isAdmin())
+          );
+
+        allow delete: if (isAdmin() || ownsComplaint())
+          && (
+            (resource.data.evidenceType == 'BEFORE'
+              && get(/databases/$(database)/documents/complaints/$(complaintId)).data.studentUid == request.auth.uid)
+            || (resource.data.evidenceType == 'AFTER' && isAdmin())
+          );
+      }
+    }
+  }
+}

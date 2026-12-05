@@ -1,0 +1,41 @@
+# Maven build outputs
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# Local SQLite databases & backups
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Uploaded complaint images
+uploads/
+
+# Test reports & logs
+review-test-reports/
+*.log
+
+# Environment & local secrets
+.env
+.env.local
+firebase-config.properties
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
+# macOS & IDE files
+.DS_Store
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Assignment reports (may contain personal information)
+*.docx
+*.pdf
+
