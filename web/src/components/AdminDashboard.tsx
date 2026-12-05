@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, LogOut, Upload } from 'lucide-react';
+import { AlertTriangle, LayoutDashboard, ListChecks, LogOut, Upload } from 'lucide-react';
+import { AnalyticsCharts } from './AnalyticsCharts';
 import {
   CATEGORY_LABELS,
   DEPARTMENT_LABELS,
@@ -23,6 +24,7 @@ interface Props {
 }
 
 export const AdminDashboard: React.FC<Props> = ({ user, onLogout }) => {
+  const [tab, setTab] = useState<'overview' | 'manage'>('overview');
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'ALL' | ComplaintStatus>('ALL');
@@ -100,46 +102,82 @@ export const AdminDashboard: React.FC<Props> = ({ user, onLogout }) => {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">
-              CampusResolve Admin
-            </h1>
-            <p className="text-xs text-slate-500">
-              Administrator Portal • {user.fullName}
-            </p>
+    <div className="flex min-h-screen bg-[#F6F8FC]">
+      <aside className="flex w-60 shrink-0 flex-col justify-between border-r border-[#E2E8F0] bg-white p-4">
+        <div>
+          <div className="px-2 py-2">
+            <h1 className="text-xl font-bold text-[#4F46E5]">CampusResolve</h1>
+            <p className="text-xs text-[#64748B]">Administrator Portal</p>
           </div>
-          <button
-            onClick={onLogout}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-          >
-            <LogOut className="h-4 w-4" />
-            Sign Out
-          </button>
-        </div>
-      </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6">
+          <div className="mt-4 flex items-center gap-3 rounded-xl bg-[#F1F5F9] p-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#4F46E5] text-sm font-bold text-white">
+              {user.fullName.charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-[#0F172A]">
+                {user.fullName}
+              </p>
+              <p className="truncate text-[11px] text-[#64748B]">Administrator</p>
+            </div>
+          </div>
+
+          <nav className="mt-6 space-y-1">
+            {[
+              { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+              { id: 'manage', label: 'Manage Complaints', icon: ListChecks },
+            ].map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                onClick={() => setTab(id as typeof tab)}
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                  tab === id
+                    ? 'bg-[#EEF2FF] text-[#4F46E5]'
+                    : 'text-[#475569] hover:bg-[#F1F5F9]'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        <button
+          onClick={onLogout}
+          className="flex w-full items-center gap-2 rounded-xl border border-[#E2E8F0] px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F1F5F9]"
+        >
+          <LogOut className="h-4 w-4" />
+          Sign Out
+        </button>
+      </aside>
+
+      <main className="flex-1 p-6 lg:p-8">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">Total Complaints</p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">{stats.total}</p>
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-[#64748B]">Total Complaints</p>
+            <p className="mt-1 text-3xl font-bold text-[#0F172A]">{stats.total}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-amber-600">Pending</p>
-            <p className="mt-1 text-2xl font-bold text-amber-600">{stats.pending}</p>
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-[#D97706]">Pending</p>
+            <p className="mt-1 text-3xl font-bold text-[#D97706]">{stats.pending}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-red-600">Escalated / &gt;48h</p>
-            <p className="mt-1 text-2xl font-bold text-red-600">{stats.overdue}</p>
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-[#DC2626]">Escalated / &gt;48h</p>
+            <p className="mt-1 text-3xl font-bold text-[#DC2626]">{stats.overdue}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-emerald-600">Resolved</p>
-            <p className="mt-1 text-2xl font-bold text-emerald-600">{stats.resolved}</p>
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-[#059669]">Resolved</p>
+            <p className="mt-1 text-3xl font-bold text-[#059669]">{stats.resolved}</p>
           </div>
         </div>
+
+        {tab === 'overview' ? (
+          <div className="mt-6">
+            <AnalyticsCharts complaints={complaints} />
+          </div>
+        ) : (
+          <>
 
         <div className="mt-6 flex flex-wrap gap-2">
           {(['ALL', 'PENDING', 'IN_PROGRESS', 'RESOLVED'] as const).map((s) => (
@@ -237,6 +275,8 @@ export const AdminDashboard: React.FC<Props> = ({ user, onLogout }) => {
             </tbody>
           </table>
         </div>
+          </>
+        )}
       </main>
 
       {editing && (

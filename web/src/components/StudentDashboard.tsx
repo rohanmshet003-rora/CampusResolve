@@ -4,10 +4,14 @@ import {
   CheckCircle2,
   Clock,
   FilePlus2,
+  LayoutDashboard,
+  ListChecks,
   LogOut,
+  MessageSquare,
   ThumbsUp,
   Upload,
 } from 'lucide-react';
+import { AnalyticsCharts } from './AnalyticsCharts';
 import {
   CATEGORY_LABELS,
   classifyPriority,
@@ -30,7 +34,7 @@ interface Props {
 }
 
 export const StudentDashboard: React.FC<Props> = ({ user, onLogout }) => {
-  const [tab, setTab] = useState<'my' | 'feed' | 'new'>('my');
+  const [tab, setTab] = useState<'overview' | 'my' | 'feed' | 'new'>('overview');
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Complaint | null>(null);
@@ -118,82 +122,87 @@ export const StudentDashboard: React.FC<Props> = ({ user, onLogout }) => {
   const displayed = tab === 'my' ? myComplaints : complaints;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">CampusResolve</h1>
-            <p className="text-xs text-slate-500">
-              Student Portal • {user.fullName} ({user.identifier || user.email})
-            </p>
+    <div className="flex min-h-screen bg-[#F6F8FC]">
+      {/* Left Sidebar (matching Java StudentDashboardFrame) */}
+      <aside className="flex w-60 shrink-0 flex-col justify-between border-r border-[#E2E8F0] bg-white p-4">
+        <div>
+          <div className="px-2 py-2">
+            <h1 className="text-xl font-bold text-[#4F46E5]">CampusResolve</h1>
+            <p className="text-xs text-[#64748B]">Student Portal</p>
           </div>
-          <button
-            onClick={onLogout}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-          >
-            <LogOut className="h-4 w-4" />
-            Sign Out
-          </button>
-        </div>
-      </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6">
+          <div className="mt-4 flex items-center gap-3 rounded-xl bg-[#F1F5F9] p-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#4F46E5] text-sm font-bold text-white">
+              {user.fullName.charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-[#0F172A]">
+                {user.fullName}
+              </p>
+              <p className="truncate text-[11px] text-[#64748B]">
+                {user.identifier || user.email}
+              </p>
+            </div>
+          </div>
+
+          <nav className="mt-6 space-y-1">
+            {[
+              { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+              { id: 'new', label: 'New Complaint', icon: FilePlus2 },
+              { id: 'my', label: 'My Complaints', icon: ListChecks },
+              { id: 'feed', label: 'Campus Feed', icon: MessageSquare },
+            ].map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                onClick={() => setTab(id as typeof tab)}
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                  tab === id
+                    ? 'bg-[#EEF2FF] text-[#4F46E5]'
+                    : 'text-[#475569] hover:bg-[#F1F5F9]'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        <button
+          onClick={onLogout}
+          className="flex w-full items-center gap-2 rounded-xl border border-[#E2E8F0] px-3 py-2 text-xs font-semibold text-[#475569] hover:bg-[#F1F5F9]"
+        >
+          <LogOut className="h-4 w-4" />
+          Sign Out
+        </button>
+      </aside>
+
+      <main className="flex-1 p-6 lg:p-8">
         {/* Stats */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">My Complaints</p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">{stats.total}</p>
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-[#64748B]">My Complaints</p>
+            <p className="mt-1 text-3xl font-bold text-[#0F172A]">{stats.total}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-amber-600">Pending</p>
-            <p className="mt-1 text-2xl font-bold text-amber-600">{stats.pending}</p>
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-[#D97706]">Pending</p>
+            <p className="mt-1 text-3xl font-bold text-[#D97706]">{stats.pending}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-indigo-600">In Progress</p>
-            <p className="mt-1 text-2xl font-bold text-indigo-600">{stats.inProgress}</p>
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-[#4F46E5]">In Progress</p>
+            <p className="mt-1 text-3xl font-bold text-[#4F46E5]">{stats.inProgress}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-emerald-600">Resolved</p>
-            <p className="mt-1 text-2xl font-bold text-emerald-600">{stats.resolved}</p>
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-[#059669]">Resolved</p>
+            <p className="mt-1 text-3xl font-bold text-[#059669]">{stats.resolved}</p>
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="mt-6 flex flex-wrap gap-2">
-          <button
-            onClick={() => setTab('my')}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold ${
-              tab === 'my'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            My Complaints
-          </button>
-          <button
-            onClick={() => setTab('feed')}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold ${
-              tab === 'feed'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            Campus Feed
-          </button>
-          <button
-            onClick={() => setTab('new')}
-            className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold ${
-              tab === 'new'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <FilePlus2 className="h-4 w-4" />
-            New Complaint
-          </button>
-        </div>
-
-        {tab === 'new' ? (
+        {tab === 'overview' ? (
+          <div className="mt-6">
+            <AnalyticsCharts complaints={complaints} />
+          </div>
+        ) : tab === 'new' ? (
           <form
             onSubmit={handleSubmit}
             className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"

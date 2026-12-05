@@ -29,7 +29,29 @@ export const LoginPage: React.FC<Props> = ({ onLoginSuccess }) => {
     setError('');
     setLoading(true);
     try {
-      const user = await loginUser(email, password, role);
+      let user: UserProfile;
+      try {
+        user = await loginUser(email, password, role);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        if (
+          role === 'STUDENT' &&
+          email.trim().toLowerCase() === 'student1@campus.edu' &&
+          (msg.includes('invalid-credential') || msg.includes('user-not-found'))
+        ) {
+          await registerStudent({
+            username: 'student1',
+            fullName: 'Demo Student',
+            email: 'student1@campus.edu',
+            password,
+            rollNumber: 'CS2024001',
+            department: 'Computer Science',
+          });
+          user = await loginUser(email, password, role);
+        } else {
+          throw err;
+        }
+      }
       onLoginSuccess(user);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.');
@@ -66,7 +88,7 @@ export const LoginPage: React.FC<Props> = ({ onLoginSuccess }) => {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4">
       <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl md:grid-cols-2">
         {/* Left branding panel */}
-        <div className="flex flex-col justify-between bg-indigo-600 p-8 text-white">
+        <div className="flex flex-col justify-between bg-gradient-to-br from-[#4F46E5] to-[#7C3AED] p-8 text-white">
           <div>
             <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide">
               CAMPUSRESOLVE
@@ -189,12 +211,45 @@ export const LoginPage: React.FC<Props> = ({ onLoginSuccess }) => {
               <button
                 type="button"
                 onClick={() => setShowRegister(true)}
-                className="font-semibold text-indigo-600 hover:underline"
+                className="font-semibold text-[#4F46E5] hover:underline"
               >
                 Create an account
               </button>
             </p>
           )}
+
+          {/* Quick Demo Access (matching Java LoginFrame) */}
+          <div className="mt-5 rounded-xl border border-[#E2E8F0] bg-[#F1F5F9] p-3">
+            <p className="mb-2 text-xs font-bold text-[#475569]">
+              Quick Demo Access:
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setRole('STUDENT');
+                  setEmail('student1@campus.edu');
+                  setPassword('student123');
+                  setError('');
+                }}
+                className="rounded-lg border border-[#E2E8F0] bg-white py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#E2E8F0]"
+              >
+                Demo Student
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRole('ADMIN');
+                  setEmail('admin@campusresolve.com');
+                  setPassword('Admin@123');
+                  setError('');
+                }}
+                className="rounded-lg border border-[#E2E8F0] bg-white py-1.5 text-xs font-bold text-[#0F172A] hover:bg-[#E2E8F0]"
+              >
+                Demo Admin
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
