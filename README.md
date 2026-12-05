@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/assets/banner.svg" alt="CampusResolve Banner" width="100%" />
+  <img src="https://raw.githubusercontent.com/rohanmshet003-rora/CampusResolve/5a9d2da/docs/assets/banner.svg" alt="CampusResolve Banner" width="100%" />
 
   <br />
   <br />
