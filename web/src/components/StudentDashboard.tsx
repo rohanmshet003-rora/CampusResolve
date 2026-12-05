@@ -7,9 +7,11 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
+  Menu,
   MessageSquare,
   ThumbsUp,
   Upload,
+  X,
 } from 'lucide-react';
 import { AnalyticsCharts } from './AnalyticsCharts';
 import {
@@ -35,6 +37,7 @@ interface Props {
 
 export const StudentDashboard: React.FC<Props> = ({ user, onLogout }) => {
   const [tab, setTab] = useState<'overview' | 'my' | 'feed' | 'new'>('overview');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Complaint | null>(null);
@@ -122,13 +125,51 @@ export const StudentDashboard: React.FC<Props> = ({ user, onLogout }) => {
   const displayed = tab === 'my' ? myComplaints : complaints;
 
   return (
-    <div className="flex min-h-screen bg-[#F6F8FC]">
-      {/* Left Sidebar (matching Java StudentDashboardFrame) */}
-      <aside className="flex w-60 shrink-0 flex-col justify-between border-r border-[#E2E8F0] bg-white p-4">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F6F8FC] md:flex-row">
+      {/* Mobile Top Header */}
+      <header className="flex items-center justify-between border-b border-[#E2E8F0] bg-white px-4 py-3 md:hidden">
         <div>
-          <div className="px-2 py-2">
-            <h1 className="text-xl font-bold text-[#4F46E5]">CampusResolve</h1>
-            <p className="text-xs text-[#64748B]">Student Portal</p>
+          <h1 className="text-lg font-bold text-[#4F46E5]">CampusResolve</h1>
+          <p className="text-[11px] text-[#64748B]">Student Portal</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          aria-label="Open menu"
+          className="rounded-lg border border-[#E2E8F0] p-2 text-[#475569] hover:bg-[#F1F5F9]"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+      </header>
+
+      {/* Mobile Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 z-30 bg-slate-900/40 md:hidden"
+        />
+      )}
+
+      {/* Left Sidebar (collapsible drawer on mobile, fixed 240px on md+) */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-60 shrink-0 flex-col justify-between border-r border-[#E2E8F0] bg-white p-4 transition-transform duration-200 md:static md:translate-x-0 ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div>
+          <div className="flex items-center justify-between px-2 py-2">
+            <div>
+              <h1 className="text-xl font-bold text-[#4F46E5]">CampusResolve</h1>
+              <p className="text-xs text-[#64748B]">Student Portal</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Close menu"
+              className="rounded-lg p-1 text-[#64748B] hover:bg-[#F1F5F9] md:hidden"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
 
           <div className="mt-4 flex items-center gap-3 rounded-xl bg-[#F1F5F9] p-3">
@@ -154,7 +195,10 @@ export const StudentDashboard: React.FC<Props> = ({ user, onLogout }) => {
             ].map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
-                onClick={() => setTab(id as typeof tab)}
+                onClick={() => {
+                  setTab(id as typeof tab);
+                  setMobileMenuOpen(false);
+                }}
                 className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
                   tab === id
                     ? 'bg-[#EEF2FF] text-[#4F46E5]'
@@ -177,7 +221,7 @@ export const StudentDashboard: React.FC<Props> = ({ user, onLogout }) => {
         </button>
       </aside>
 
-      <main className="flex-1 p-6 lg:p-8">
+      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         {/* Stats */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs">
