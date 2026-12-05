@@ -32,11 +32,29 @@ export FIREBASE_AUTH_DOMAIN="your-firebase-project-id.firebaseapp.com"
 export FIREBASE_APP_ID="1:xxx:web:xxx"
 ```
 
-## Build & Run (Maven)
+## Build & Run (Java Desktop / Maven)
 ```bash
 # Run unit tests
 mvn test
 
-# Launch the application
+# Launch the desktop application
 mvn exec:java
 ```
+
+## Web Application & Vercel Deployment (`web/`)
+The `web/` directory contains a React + Vite + TypeScript + Tailwind CSS web client connected to the same Firebase Authentication and Cloud Firestore database.
+
+### Local Web Development
+```bash
+cd web
+cp .env.example .env.local
+# Fill in VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_APP_ID
+npm install
+npm run dev
+```
+
+### Deploy to Vercel
+1. Import the GitHub repository in Vercel and set **Root Directory** to `web`.
+2. Framework Preset: **Vite** (`npm run build`, output directory `dist`).
+3. Add the four `VITE_FIREBASE_*` environment variables in **Project Settings → Environment Variables**.
+4. Deploy! `web/vercel.json` handles SPA routing automatically.

@@ -39,3 +39,10 @@ firebase-config.properties
 *.docx
 *.pdf
 
+# Web build & node_modules
+web/node_modules/
+web/dist/
+web/.env
+web/.env.local
+
+
